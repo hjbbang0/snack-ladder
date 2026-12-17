@@ -1,0 +1,32 @@
+{
+  "name": "간식사다리",
+  "short_name": "간식사다리",
+  "description": "친구들과 사다리 타고 간식 쏘기! 캐릭터가 사다리를 타고 내려오면 도착한 칸의 간식은 내가 쏜다.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "background_color": "#FFF3D0",
+  "theme_color": "#F5C842",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
