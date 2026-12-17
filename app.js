@@ -6,9 +6,11 @@
   // 우리가 고른 인기 간식 후보 (공식 순위가 아니라 자주 사 먹는 것들을 모은 목록이에요. 자유롭게 고쳐 쓰세요)
   const SNACKS = {
     elem: [['🐻', '젤리'], ['🍭', '막대사탕'], ['🍦', '아이스크림'], ['🥛', '딸기우유'], ['🍜', '컵라면'], ['🍟', '감자칩'], ['🌭', '소시지'], ['🍡', '떡꼬치'], ['🥤', '슬러시'], ['🍫', '초코과자'], ['🍞', '캐릭터 빵'], ['🍪', '쿠키']],
-    mid: [['🍙', '삼각김밥'], ['🌶️', '매운 컵라면'], ['🍢', '떡볶이'], ['🍗', '닭강정'], ['🧀', '치즈스틱'], ['🌭', '핫도그'], ['🍟', '감자튀김'], ['🥪', '샌드위치'], ['🍓', '탕후루'], ['🧋', '버블티'], ['🍨', '아이스크림'], ['🍫', '초코바'], ['🥤', '콜라'], ['🥟', '만두']],
+    teen: [['🍙', '삼각김밥'], ['🌶️', '매운 컵라면'], ['🍢', '떡볶이'], ['🍗', '닭강정'], ['🧀', '치즈스틱'], ['🌭', '핫도그'], ['🍟', '감자튀김'], ['🥪', '샌드위치'], ['🍓', '탕후루'], ['🧋', '버블티'], ['🍨', '아이스크림'], ['🍫', '초코바'], ['🥤', '콜라'], ['🥟', '만두']],
+    adult: [['☕', '아메리카노'], ['🍵', '녹차라테'], ['🧋', '밀크티'], ['🥐', '크루아상'], ['🍰', '조각케이크'], ['🍮', '푸딩'], ['🥯', '베이글'], ['🥗', '샐러드'], ['🍱', '도시락'], ['🍠', '군고구마'], ['🐟', '붕어빵'], ['🥜', '견과류']],
   };
-  const TABS = [['elem', '🎒 초등학교'], ['mid', '🏫 중학교'], ['my', '✏️ 직접 쓰기']];
+  const TABS = [['elem', '🎒 초등'], ['teen', '🏫 중고등'], ['adult', '☕ 성인'], ['my', '✏️ 직접']];
+  const TAB_DESC = { elem: '초등학생들이 좋아하는 간식', teen: '중고등학생들이 좋아하는 간식', adult: '어른들이 좋아하는 간식' };
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,6 +31,7 @@
 
   function normCfg() {
     cfg.n = Math.min(8, Math.max(2, cfg.n | 0));
+    if (!['elem', 'teen', 'adult', 'my'].includes(cfg.tab)) cfg.tab = cfg.tab === 'mid' ? 'teen' : 'elem';
     cfg.names = cfg.names || []; cfg.avs = cfg.avs || []; cfg.slots = cfg.slots || [];
     for (let i = 0; i < 8; i++) {
       if (cfg.avs[i] == null) cfg.avs[i] = AV[i];
@@ -70,11 +73,14 @@
   function setupView() {
     normCfg();
     const n = cfg.n; const filled = cfg.slots.slice(0, n).filter(Boolean).length;
-    let h = `<div class="sign"><div class="open">🏪 OPEN 24시</div><h1>🪜 간식사다리</h1>
-      <div class="hint">친구들과 사다리 타고 간식 쏘기!</div>
+    let h = `<div class="sign"><div class="open">🏪 OPEN 24시</div><h1><span class="lad">🪜</span>간식사다리</h1>
+      <div class="tagline">친구들과 사다리 타고 간식 쏘기!</div>
       <div class="mascots"><span>🐶</span><span>🍙</span><span>🐱</span><span>🍦</span><span>🦊</span></div></div>`;
-    h += `<section class="card"><h2>👥 몇 명일까?</h2><div class="stepper"><button data-n="-1" aria-label="줄이기">−</button><div><b>${n}</b><small>명 (2~8명)</small></div><button data-n="1" aria-label="늘리기">+</button></div>
-      <p class="hint" style="text-align:center">그림을 누르면 캐릭터가 바뀌어요 · 이름은 안 써도 돼요</p>`;
+    const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>';
+    const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>';
+    h += `<section class="card"><h2>👥 몇 명일까?</h2>
+      <div class="stepper"><button data-n="-1" aria-label="줄이기" ${n <= 2 ? 'disabled' : ''}>${ICON_MINUS}</button><div class="num"><b>${n}</b><span>명</span></div><button data-n="1" aria-label="늘리기" ${n >= 8 ? 'disabled' : ''}>${ICON_PLUS}</button></div>
+      <p class="hint center">2명부터 8명까지<br>👆 그림을 누르면 캐릭터가 바뀌어요</p>`;
     for (let i = 0; i < n; i++) h += `<div class="prow"><button class="av" data-av="${i}">${cfg.avs[i]}</button><input data-name="${i}" maxlength="6" placeholder="친구${i + 1}" value="${esc(cfg.names[i])}" autocomplete="off"></div>`;
     h += `</section>`;
 
@@ -89,7 +95,7 @@
     if (cfg.tab === 'my') {
       h += `<form id="myForm" class="row"><select id="myEmoji">${EMOJI_PICK.map((e) => `<option>${e}</option>`).join('')}</select><input id="myName" maxlength="10" placeholder="간식 이름" autocomplete="off"><button class="btn small" type="submit" style="box-shadow:none">넣기</button></form>`;
     } else {
-      h += `<p class="hint">누르면 선택한 칸 (${sel + 1}번)에 들어가요 · ${cfg.tab === 'elem' ? '초등학생들이 좋아하는 간식' : '중학생들이 좋아하는 간식'}</p>
+      h += `<p class="hint">${TAB_DESC[cfg.tab]}<br>누르면 선택한 칸(${sel + 1}번)에 들어가요</p>
         <div class="chips">${SNACKS[cfg.tab].map(([e, nm], k) => `<button class="chip" data-chip="${k}">${e} ${nm}</button>`).join('')}</div>`;
     }
     h += `<div class="actions"><button class="btn small ghost" data-act="auto">🎲 인기 간식 자동 채우기</button><button class="btn small ghost" data-act="clear">🧹 비우기</button></div></section>`;
@@ -244,7 +250,7 @@
     else if (d.tab) { cfg.tab = d.tab; save(); render(); }
     else if (d.chip != null) { const s = SNACKS[cfg.tab][+d.chip]; cfg.slots[sel] = [s[0], s[1]]; save(); sel = nextEmpty(sel); render(); }
     else if (d.go != null) { run(+d.go); }
-    else if (d.act === 'auto') { const pool = shuffle(cfg.tab === 'my' ? SNACKS.elem.concat(SNACKS.mid) : SNACKS[cfg.tab]); const seen = new Set(); const uniq = pool.filter((s) => (seen.has(s[1]) ? false : seen.add(s[1]))); for (let i = 0; i < cfg.n; i++) cfg.slots[i] = uniq[i % uniq.length]; save(); sel = 0; render(); toast('🎲 간식을 골랐어요!'); }
+    else if (d.act === 'auto') { const pool = shuffle(cfg.tab === 'my' ? SNACKS.elem.concat(SNACKS.teen, SNACKS.adult) : SNACKS[cfg.tab]); const seen = new Set(); const uniq = pool.filter((s) => (seen.has(s[1]) ? false : seen.add(s[1]))); for (let i = 0; i < cfg.n; i++) cfg.slots[i] = uniq[i % uniq.length]; save(); sel = 0; render(); toast('🎲 간식을 골랐어요!'); }
     else if (d.act === 'clear') { for (let i = 0; i < 8; i++) cfg.slots[i] = null; save(); sel = 0; render(); }
     else if (d.act === 'start') startGame();
     else if (d.act === 'back') { screen = 'setup'; game = null; render(); }

@@ -145,3 +145,26 @@ body.game .gtop h2 { font-size: 22px; }
   .scell .tag::before { display: none; }
   .scell .who { display: none; }
 }
+.tab { font-size: 14.5px; padding: 8px 2px; white-space: nowrap; }
+
+/* ---- 글자 위치 균형 맞추기 ---- */
+.sign h1 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 0; line-height: 1.15; }
+.sign h1 .lad { font-size: 30px; line-height: 1; transform: translateY(-1px); }
+.sign .tagline { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.sign .mascots { margin-top: 8px; }
+.hint.center { text-align: center; margin: 2px 0 12px; }
+.stepper { gap: 22px; margin: 10px 0 6px; }
+.stepper button { display: flex; align-items: center; justify-content: center; padding: 0; }
+.stepper button svg { width: 26px; height: 26px; fill: none; stroke: var(--navy); stroke-width: 3.2; stroke-linecap: round; }
+.stepper button:disabled { opacity: .35; }
+.stepper .num { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 86px; height: 64px; }
+.stepper .num b { font-size: 60px; line-height: 64px; color: var(--orange); min-width: 0; }
+.stepper .num span { font-family: 'Jua', sans-serif; font-size: 20px; color: var(--brown); }
+.card h2 { display: flex; align-items: center; gap: 6px; }
+.card h2 .hint { margin-left: 2px; }
+/* 게임 화면 위쪽: 왼쪽 버튼 · 가운데 제목 · 오른쪽 안내를 정확히 가운데 정렬 */
+body.game .gtop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+body.game .gtop > :first-child { justify-self: start; }
+body.game .gtop .hintmini { justify-self: end; }
+
+body { word-break: keep-all; overflow-wrap: anywhere; }
