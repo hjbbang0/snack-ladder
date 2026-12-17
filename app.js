@@ -116,10 +116,9 @@
 
   function gameView() {
     const g = game; const n = g.n; const cols = `grid-template-columns:repeat(${n},1fr)`;
-    let h = `<div class="gtop"><button class="btn small ghost" data-act="back">← 설정</button><h2>🪜 간식사다리</h2><span></span></div>`;
-    h += `<p class="hint" style="text-align:center;margin:0">캐릭터를 눌러 출발! 도착한 칸의 간식을 쏘는 거예요 🎉</p>`;
-    h += `<div class="ctrl"><button class="btn small green" data-act="all">▶ 전부 출발!</button><button class="btn small ghost" data-act="reshuffle">🔀 사다리 섞기</button><button class="btn small ghost" data-act="hide">${g.hide ? '👀 간식 보이기' : '🙈 간식 가리기'}</button></div>`;
-    h += `<div class="board"><div class="cols" style="${cols}">${g.players.map((p, i) => `<button class="pcell ${g.state[i]}" data-go="${i}" style="--c:${color(i)}"><span class="face">${p.e}</span><span class="nm">${esc(p.name)}</span></button>`).join('')}</div>
+    let h = `<div class="gtop"><button class="btn small ghost" data-act="back">← 설정</button><h2>🪜 간식사다리</h2><span class="hint hintmini">눌러서 출발!</span></div>`;
+    h += `<div class="ctrl"><button class="btn small green" data-act="all">▶ 전부 출발</button><button class="btn small ghost" data-act="reshuffle">🔀 섞기</button><button class="btn small ghost" data-act="hide">${g.hide ? '👀 보이기' : '🙈 가리기'}</button></div>`;
+    h += `<div class="board" id="board"><div class="cols" id="top" style="${cols}">${g.players.map((p, i) => `<button class="pcell ${g.state[i]}" data-go="${i}" style="--c:${color(i)}"><span class="face">${p.e}</span><span class="nm">${esc(p.name)}</span></button>`).join('')}</div>
       <svg class="ladder" id="lad"></svg>
       <div class="cols" id="bot" style="${cols}"></div></div>
       <div class="result" id="result"></div>
@@ -128,10 +127,15 @@
   }
 
   // 가로 폭에 맞춰 사다리 그리기 (이미 끝난 친구들의 길도 같이 그려요)
-  let ladW = 0;
+  let ladW = 0, ladH = 0;
   function drawLadder() {
     const g = game; const svg = $('#lad'); if (!svg) return;
-    const W = svg.parentElement.clientWidth - 12; const n = g.n; const H = Math.round(Math.max(300, g.rows * 34));
+    const W = svg.parentElement.clientWidth - 12; const n = g.n;
+    drawBottom();                                   // 아래 칸을 먼저 그려야 남는 높이를 정확히 잴 수 있어요
+    const board = $('#board'); svg.style.height = '0px';
+    const used = board.getBoundingClientRect().top + window.scrollY + board.offsetHeight + 22;   // 사다리 말고 차지하는 높이
+    const H = Math.round(Math.min(560, Math.max(110, window.innerHeight - used)));
+    ladH = window.innerHeight;
     ladW = W; const cw = W / n;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.style.height = H + 'px';
     const X = (c) => (c + 0.5) * cw, Y = (f) => 6 + f * (H - 12);
@@ -142,10 +146,10 @@
       const d = g.paths[i].pts.map(([c, f], k) => `${k ? 'L' : 'M'}${X(c).toFixed(1)} ${Y(f).toFixed(1)}`).join(' ');
       s += `<path id="p${i}" d="${d}" fill="none" stroke="${color(i)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" style="display:${g.state[i] === 'idle' ? 'none' : 'block'}"/>`;
     });
-    g.players.forEach((p, i) => { s += `<text id="m${i}" font-size="30" text-anchor="middle" dominant-baseline="central" style="display:none">${p.e}</text>`; });
+    g.players.forEach((p, i) => { s += `<text id="m${i}" font-size="${Math.round(Math.min(32, Math.max(20, cw * 0.62)))}" text-anchor="middle" dominant-baseline="central" style="display:none">${p.e}</text>`; });
     svg.innerHTML = s;
     g.players.forEach((p, i) => { if (g.state[i] === 'done') { const m = $('#m' + i); const pt = g.paths[i].pts[g.paths[i].pts.length - 1]; m.setAttribute('x', X(pt[0])); m.setAttribute('y', Y(pt[1]) - 14); m.style.display = 'block'; } });
-    drawBottom(); drawResult();
+    drawResult();
   }
 
   function drawBottom() {
@@ -205,7 +209,7 @@
 
   // ---------- 그리기 ----------
   function render(keep) {
-    const app = $('#app'); const y = window.scrollY;
+    const app = $('#app'); const y = window.scrollY; document.body.classList.toggle('game', screen === 'game');
     if (screen === 'setup') { app.innerHTML = setupView(); }
     else if (keep && $('#lad')) { // 사다리는 다시 그리지 않고 위아래만 갱신 (애니메이션 유지)
       document.querySelectorAll('.pcell').forEach((c, i) => { c.className = 'pcell ' + game.state[i]; });
@@ -259,7 +263,7 @@
   window.addEventListener('resize', () => {
     clearTimeout(rt); rt = setTimeout(() => {
       if (screen !== 'game' || !game || game.state.includes('run')) return;
-      const svg = $('#lad'); if (svg && Math.abs(svg.parentElement.clientWidth - 12 - ladW) > 4) drawLadder();
+      const svg = $('#lad'); if (svg && (Math.abs(svg.parentElement.clientWidth - 12 - ladW) > 4 || Math.abs(window.innerHeight - ladH) > 40)) drawLadder();
     }, 200);
   });
 

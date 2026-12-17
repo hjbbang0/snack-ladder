@@ -109,3 +109,39 @@ input:focus, select:focus { outline: none; border-color: var(--orange); backgrou
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
 #toast { position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 20px); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 15px; opacity: 0; pointer-events: none; transition: .25s; max-width: 90%; text-align: center; z-index: 30; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- 한 화면에 맞추기 (폰, 태블릿, 노트북) ---- */
+body.game #app { max-width: 760px; padding-top: 8px; padding-bottom: 28px; }
+body.game .gtop { margin: 2px 0 6px; }
+body.game .gtop h2 { font-size: 22px; }
+.hintmini { font-size: 12.5px; text-align: right; min-width: 64px; }
+.ctrl { flex-wrap: nowrap; gap: 6px; margin: 4px 0 8px; }
+.ctrl .btn { flex: 1; padding: 7px 4px; white-space: nowrap; font-size: 14.5px; }
+.board { padding: 8px 4px 6px; }
+.ladder { margin: 0; }
+@media (max-height: 760px) {
+  .pcell .face { width: 38px; height: 38px; font-size: 22px; border-width: 2px; }
+  .scell .tag { min-height: 54px; }
+  .scell .se { font-size: 22px; }
+  .scell .who { font-size: 10.5px; margin-top: 1px; min-height: 12px; }
+  body.game .gtop h2 { font-size: 19px; }
+  .awning { height: 18px; }
+}
+@media (min-width: 700px) and (min-height: 700px) { .pcell .face { width: 50px; height: 50px; font-size: 30px; } .scell .se { font-size: 30px; } .scell .sn { font-size: 13px; } }
+
+/* 가로로 눕힌 폰처럼 아주 낮은 화면 */
+@media (max-height: 520px) {
+  body.game #app { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 4px; padding-bottom: 12px; }
+  body.game .gtop { flex: none; margin: 0; }
+  body.game .gtop h2, .hintmini { display: none; }
+  body.game .ctrl { flex: 1; margin: 0; }
+  body.game .board, body.game .result, body.game .foot { flex: 0 0 100%; }
+  .awning { height: 12px; }
+  .pcell .face { width: 30px; height: 30px; font-size: 18px; }
+  .pcell .nm { font-size: 10.5px; }
+  .scell .tag { min-height: 42px; }
+  .scell .se { font-size: 18px; }
+  .scell .sn { font-size: 10px; }
+  .scell .tag::before { display: none; }
+  .scell .who { display: none; }
+}
